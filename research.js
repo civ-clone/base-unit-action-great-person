@@ -38,13 +38,13 @@ const researchFrom = (unit, game) => {
 };
 exports.researchFrom = researchFrom;
 /**
- * The order to research: offered to a great person of `kinds` on its own tile, with moves left, while its player is
- *  researching an advance. Not while they research nothing: the order would have to ask them to choose an advance first,
- *  and an order's prompt on the page has no way to open the research choice yet, so it isn't offered until one is
- *  chosen, which the game asks for anyway.
+ * The order to research: offered to a great person of `kinds` on its own tile, with moves left, whether or not its
+ *  player is researching an advance. While they research nothing, a page asks them to choose one first (the web
+ *  renderer's order window opens the research choice), and the order then finishes the advance chosen; given with
+ *  nothing chosen, it does nothing and keeps the great person (`CompleteResearch`).
  */
 const researchRules = (game, { prefix = 'base-unit-action-great-person', kinds = [GreatScientist_1.default], } = {}) => [
-    new Action_1.Action(`${prefix}:unit/action/complete-research`, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => kinds.some((Kind) => unit instanceof Kind)), new Criterion_1.default((unit) => game.playerResearch.getByPlayer(unit.player()).researching() !== null), new Effect_1.default((unit, to, from) => new CompleteResearch_1.default(from, to, unit, game.rules, game.playerResearch))),
+    new Action_1.Action(`${prefix}:unit/action/complete-research`, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => kinds.some((Kind) => unit instanceof Kind)), new Effect_1.default((unit, to, from) => new CompleteResearch_1.default(from, to, unit, game.rules, game.playerResearch))),
 ];
 exports.researchRules = researchRules;
 /**

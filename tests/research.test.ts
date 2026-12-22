@@ -72,11 +72,12 @@ const setUp = () => {
 };
 
 describe('CompleteResearch', (): void => {
-  it('should be offered to a Great Scientist on its own tile with moves left, while its player researches', (): void => {
+  it('should be offered to a Great Scientist on its own tile with moves left, researching or not', (): void => {
     const { completeResearchOf, other, playerResearch, unit } = setUp(),
       scientist = unit();
 
-    expect(completeResearchOf(scientist)).to.undefined;
+    // Offered with nothing being researched too: the page has the player choose an advance first.
+    expect(completeResearchOf(scientist)).to.instanceOf(CompleteResearch);
 
     playerResearch.research(Writing);
 

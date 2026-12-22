@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/base-unit-action-great-person",
   "version": "0.1.0",
-  "description": "Great people's orders for civ-clone: CompleteResearch, with which a Great Scientist finishes the advance being researched; HurryBuild, with which a Great Engineer adds shields to what its city is building; TradeMission, with which a Great Merchant brings gold from a rival's city at peace; their amounts each a rule; StartGoldenAge, with which great people on one tile start a golden age together; and what a great person is as a unit, which never fights.",
+  "description": "Great people's orders for civ-clone: CompleteResearch, with which a Great Scientist finishes the advance being researched; HurryBuild, with which a Great Engineer adds shields to what its city is building; TradeMission, with which a Great Merchant brings gold from a rival's city at peace; their amounts each a rule; StartGoldenAge, with which great people on one tile start a golden age together; JoinAsGreatPerson, with which a great person joins a city for good; BuildGreatImprovement, with which it builds its kind's great improvement on its tile; and what a great person is as a unit, which never fights.",
   "main": "index.js",
   "types": "index.d.ts",
   "repository": {
@@ -95,17 +95,15 @@
     "@civ-clone/base-unit-trait-ignores-zone-of-control": "^0.1.0",
     "@civ-clone/base-unit-trait-non-combatant": "^0.1.0",
     "@civ-clone/core-city": "^0.1.28",
-    "@civ-clone/core-city-build": "^0.1.28",
     "@civ-clone/core-data-object": "^0.1.20",
-    "@civ-clone/core-diplomacy": "^0.1.10",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-great-person": "^0.1.0",
+    "@civ-clone/core-player": "^0.1.10",
     "@civ-clone/core-rule": "^0.1.13",
     "@civ-clone/core-science": "^0.1.11",
     "@civ-clone/core-tile-improvement": "^0.1.6",
     "@civ-clone/core-treasury": "^0.1.10",
     "@civ-clone/core-unit": "^0.1.36",
-    "@civ-clone/core-unit-improvement": "^0.1.3",
     "@civ-clone/core-unit-promotion": "^0.1.2",
     "@civ-clone/core-world": "^0.1.27",
     "@civ-clone/core-yield": "^0.1.6"

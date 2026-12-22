@@ -29,10 +29,10 @@ export interface ResearchOptions {
   kinds?: (typeof GreatPerson)[];
 }
 /**
- * The order to research: offered to a great person of `kinds` on its own tile, with moves left, while its player is
- *  researching an advance. Not while they research nothing: the order would have to ask them to choose an advance first,
- *  and an order's prompt on the page has no way to open the research choice yet, so it isn't offered until one is
- *  chosen, which the game asks for anyway.
+ * The order to research: offered to a great person of `kinds` on its own tile, with moves left, whether or not its
+ *  player is researching an advance. While they research nothing, a page asks them to choose one first (the web
+ *  renderer's order window opens the research choice), and the order then finishes the advance chosen; given with
+ *  nothing chosen, it does nothing and keeps the great person (`CompleteResearch`).
  */
 export declare const researchRules: (
   game: ResearchGame,

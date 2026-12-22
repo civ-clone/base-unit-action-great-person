@@ -5,7 +5,9 @@ Great people's orders for [civ-clone](https://civ.one), on
 
 - **`CompleteResearch`:** a Great Scientist adds research to its player's, and is used up. By default it adds what is
   left of the advance being researched, so the advance is finished whatever the set's costs, as Darwin's Voyage does.
-  `researchRules(game)` offers it on the unit's own tile, with moves left, while its player is researching something.
+  `researchRules(game)` offers it on the unit's own tile, with moves left, researching or not: with nothing being
+  researched a page has the player choose an advance first, and given with none chosen it does nothing and keeps the
+  great person.
 - **`GreatPersonResearch`** (`[Unit, PlayerResearch] → number`): how much it adds. `researchWhatIsLeft()` is the
   default, for a set's glue to name.
 - **`HurryBuild`:** a Great Engineer in one of its player's cities adds shields to what the city is building, with
