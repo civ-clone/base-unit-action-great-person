@@ -6,3 +6,5 @@ export * from './Rules/GreatPersonJoinedYield';
 export * from './Rules/GreatPersonResearch';
 export * from './Rules/GreatPersonTradeMission';
 export * from './Rules/GreatPersonTraded';
+export * from './Rules/GreatWorkCreated';
+export * from './Rules/GreatWorkYield';

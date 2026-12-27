@@ -50,6 +50,14 @@ Great people's orders for [civ-clone](https://civ.one), on
   a Landmark and the General a Citadel (`greatImprovementsOf`). `improveRules(game)` offers it on its own tile with
   moves left, where its player may build one (`mayBuildGreatImprovement`), and asks again as it is done.
 - **`GreatPersonJoined`** and **`GreatImprovementBuilt`:** processed after each, for notices and computer players.
+- **`CreateGreatWork`:** a great person in one of its player's cities makes a great work there for good, counted in the
+  city's saved record (`cityGreatWorks`), and is used up. Unlike joining, it adds nothing of its kind's: what each
+  great work adds is a rule's. `registerGreatWorks(game)` registers the record's class and offers it to a Great Artist
+  (other `kinds` if given) on its own tile with moves left. A city that is taken keeps its great works, and one destroyed
+  loses them. Nothing registers it by default: a glue does, such as Great People's with Culture.
+- **`GreatWorkYield`** (`[City, count] → Yield | Yield[]`): what a city's great works add, as a plain city yield the
+  city's modifiers multiply. `greatWorkYieldOf(Culture, 6)` gives 6 culture for each.
+- **`GreatWorkCreated`:** processed after one is made, for notices and computer players.
 - **`greatPersonUnitRules()`:** what a great person is as a unit. It never fights (`NonCombatant`), isn't held up by zones of control (`IgnoresZoneOfControl`), and each kind has
   attack 0, defence 1 and sight 1, moving 1 a turn, or 2 for the General. `traits` gives them more, such as
   base-unit-action-bribe-unit's `Unbribable` and base-unit-action-rules' `NoHomeCity` where the game has them.
