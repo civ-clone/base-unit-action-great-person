@@ -22,4 +22,6 @@ __exportStar(require("./Rules/GreatPersonJoinedYield"), exports);
 __exportStar(require("./Rules/GreatPersonResearch"), exports);
 __exportStar(require("./Rules/GreatPersonTradeMission"), exports);
 __exportStar(require("./Rules/GreatPersonTraded"), exports);
+__exportStar(require("./Rules/GreatWorkCreated"), exports);
+__exportStar(require("./Rules/GreatWorkYield"), exports);
 //# sourceMappingURL=Rules.js.map

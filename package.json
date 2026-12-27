@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/base-unit-action-great-person",
-  "version": "0.1.0",
-  "description": "Great people's orders for civ-clone: CompleteResearch, with which a Great Scientist finishes the advance being researched; HurryBuild, with which a Great Engineer adds shields to what its city is building; TradeMission, with which a Great Merchant brings gold from a rival's city at peace; their amounts each a rule; StartGoldenAge, with which great people on one tile start a golden age together; JoinAsGreatPerson, with which a great person joins a city for good; BuildGreatImprovement, with which it builds its kind's great improvement on its tile; and what a great person is as a unit, which never fights.",
+  "version": "0.1.1",
+  "description": "Great people's orders for civ-clone: CompleteResearch, with which a Great Scientist finishes the advance being researched; HurryBuild, with which a Great Engineer adds shields to what its city is building; TradeMission, with which a Great Merchant brings gold from a rival's city at peace; their amounts each a rule; StartGoldenAge, with which great people on one tile start a golden age together; JoinAsGreatPerson, with which a great person joins a city for good; CreateGreatWork, with which one makes a great work in a city for good, adding what a rule says; BuildGreatImprovement, with which it builds its kind's great improvement on its tile; and what a great person is as a unit, which never fights.",
   "main": "index.js",
   "types": "index.d.ts",
   "repository": {
@@ -99,6 +99,7 @@
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-great-person": "^0.1.0",
     "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-registry": "^0.1.6",
     "@civ-clone/core-rule": "^0.1.13",
     "@civ-clone/core-science": "^0.1.11",
     "@civ-clone/core-tile-improvement": "^0.1.6",

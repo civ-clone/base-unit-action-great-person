@@ -15,8 +15,11 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 __exportStar(require("./BuildGreatImprovement"), exports);
+__exportStar(require("./CityGreatWorks"), exports);
 __exportStar(require("./CompleteResearch"), exports);
+__exportStar(require("./CreateGreatWork"), exports);
 __exportStar(require("./goldenAge"), exports);
+__exportStar(require("./greatWork"), exports);
 __exportStar(require("./hurry"), exports);
 __exportStar(require("./HurryBuild"), exports);
 __exportStar(require("./improve"), exports);
