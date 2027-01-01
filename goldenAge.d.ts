@@ -13,7 +13,7 @@ export interface GoldenAgeOrderOptions {
   prefix?: string;
   /** The kinds that never take part: the General without. */
   excluded?: (typeof GreatPerson)[];
-  /** What each kind counts for towards the requirement: an Artist 2 without, any other 1. */
+  /** What each kind counts for towards the requirement: an Artist 2 without, any other 1. Not asked with `choose`. */
   worth?: [typeof GreatPerson, number][];
   /**
    * Who starts one with `unit`, for a game that doesn't go by who is beside it: `unit` and whoever else it uses, or
@@ -23,7 +23,8 @@ export interface GoldenAgeOrderOptions {
 }
 /**
  * Who a golden age started by `unit` uses, where its player needs `requirement`: `unit` and the others, or `null` where
- *  there aren't enough. `uses` is who can take part.
+ *  there aren't enough. `uses` is who can take part. All of them are used up, so it leaves out any that are gone, or are
+ *  another player's.
  */
 export type GreatPeopleChoice = (
   unit: Unit,

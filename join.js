@@ -23,7 +23,7 @@ const GreatPersonKinds_1 = require("@civ-clone/core-great-person/GreatPersonKind
 const JoinedGreatPeople_1 = require("@civ-clone/core-great-person/JoinedGreatPeople");
 const hurry_1 = require("./hurry");
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
-/** The kinds that can join a city: all five, the General for the veterans it gives its city's new units. */
+/** The kinds that can join a city unless a game says otherwise, which one with a Prophet or a Spy does: all five, the General for the veterans it gives its city's new units. */
 exports.joiningKinds = [
     GreatScientist_1.default,
     GreatEngineer_1.default,

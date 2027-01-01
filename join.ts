@@ -33,7 +33,7 @@ import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 /** What joining a city reads of a game. */
 export type JoinGame = Pick<Game, 'cities' | 'extension' | 'rules'>;
 
-/** The kinds that can join a city: all five, the General for the veterans it gives its city's new units. */
+/** The kinds that can join a city unless a game says otherwise, which one with a Prophet or a Spy does: all five, the General for the veterans it gives its city's new units. */
 export const joiningKinds: (typeof GreatPerson)[] = [
   GreatScientist,
   GreatEngineer,
