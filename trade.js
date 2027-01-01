@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.tradeMissionFromHistory = exports.tradeMissionRules = exports.tradeMissionFrom = exports.treasuryOf = exports.tradeCityFor = exports.tradeMissionAmount = exports.tradeMissionHistory = exports.atPeace = void 0;
+const Or_1 = require("@civ-clone/core-rule/Criteria/Or");
 const Action_1 = require("@civ-clone/core-unit/Rules/Action");
 const treatyLevel_1 = require("@civ-clone/base-diplomacy/lib/treatyLevel");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
@@ -34,14 +35,14 @@ const tradeMissionAmount = (unit, city, game) => {
 exports.tradeMissionAmount = tradeMissionAmount;
 /**
  * The city on `to` that `unit` can send a trade mission to: one beside it, of another player who isn't a barbarian
- *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring. `null` for any other.
+ *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring, or with `within` the one it's in. `null`
+ *  for any other.
  */
-const tradeCityFor = (unit, to, game, from = unit.tile()) => {
+const tradeCityFor = (unit, to, game, from = unit.tile(), { within = false } = {}) => {
     const city = game.cities.getByTile(to);
     return city !== null &&
         !city.destroyed() &&
-        to.isNeighbourOf(from) &&
-        from.isLand() &&
+        ((within && to === from) || (to.isNeighbourOf(from) && from.isLand())) &&
         city.player() !== unit.player() &&
         !(0, isBarbarian_1.default)(city.player()) &&
         (0, exports.atPeace)(unit.player(), city.player(), game) &&
@@ -65,11 +66,11 @@ exports.treasuryOf = treasuryOf;
  *  again as it is done, so not for a unit gone, nor for a city that is no longer one it can trade with
  *  (`tradeCityFor`): taken, or its player now at war. Then nothing is done, and the unit waits. Returns the gold.
  */
-const tradeMissionFrom = (unit, city, game, { gold = Gold_1.default } = {}) => {
+const tradeMissionFrom = (unit, city, game, { gold = Gold_1.default, within } = {}) => {
     const treasury = (0, exports.treasuryOf)(unit.player(), game, gold);
     if (unit.destroyed() ||
         treasury === null ||
-        (0, exports.tradeCityFor)(unit, city.tile(), game) !== city) {
+        (0, exports.tradeCityFor)(unit, city.tile(), game, unit.tile(), { within }) !== city) {
         return 0;
     }
     const amount = (0, exports.tradeMissionAmount)(unit, city, game);
@@ -81,10 +82,13 @@ const tradeMissionFrom = (unit, city, game, { gold = Gold_1.default } = {}) => {
 exports.tradeMissionFrom = tradeMissionFrom;
 /**
  * The order to go on a trade mission: offered to a great person of `kinds` with moves left, towards a city beside it
- *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city.
+ *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city. With
+ *  `within`, one that did is offered it there.
  */
 const tradeMissionRules = (game, { prefix = 'base-unit-action-great-person', kinds = [GreatMerchant_1.default], ...options } = {}) => [
-    new Action_1.Action(`${prefix}:unit/action/trade-mission`, Action_1.isNeighbouringTile, Action_1.hasMovesLeft, new Criterion_1.default((unit) => kinds.some((Kind) => unit instanceof Kind)), new Criterion_1.default((unit, to, from) => (0, exports.tradeCityFor)(unit, to, game, from) !== null), new Effect_1.default((unit, to, from) => new TradeMission_1.default(from, to, unit, game.cities.getByTile(to), game, options))),
+    new Action_1.Action(`${prefix}:unit/action/trade-mission`, options.within
+        ? new Or_1.default(Action_1.isNeighbouringTile, Action_1.isCurrentTile)
+        : Action_1.isNeighbouringTile, Action_1.hasMovesLeft, new Criterion_1.default((unit) => kinds.some((Kind) => unit instanceof Kind)), new Criterion_1.default((unit, to, from) => (0, exports.tradeCityFor)(unit, to, game, from, options) !== null), new Effect_1.default((unit, to, from) => new TradeMission_1.default(from, to, unit, game.cities.getByTile(to), game, options))),
 ];
 exports.tradeMissionRules = tradeMissionRules;
 /**

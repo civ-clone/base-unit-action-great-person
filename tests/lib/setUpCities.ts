@@ -37,7 +37,7 @@ class PlainsGenerator extends Generator {
 }
 
 /**
- * A row of plains, with a player and a rival, each with a city and a treasury of gold: the player's at (0, 0), the
+ * Three rows of plains, with a player and a rival, each with a city and a treasury of gold: the player's at (0, 0), the
  *  rival's at (2, 0). Each city can build a `Monument` (300 shields) or `Barracks` (40).
  */
 export const setUpCities = async (
@@ -47,7 +47,7 @@ export const setUpCities = async (
     // Ahead of the cities, so a rule for the tiles they can work is asked as each is founded.
     ruled = setRules(game),
     world = await new World(
-      new PlainsGenerator(1, 6),
+      new PlainsGenerator(3, 6),
       game.rules,
       game.landMasses
     ).build(),

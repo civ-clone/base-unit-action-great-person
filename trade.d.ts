@@ -17,6 +17,8 @@ export type TradeMissionGame = Pick<
 export interface TradeMissionOptions {
   /** The treasury its gold goes to, by its yield: base-city-yield-gold's `Gold`, or a kind of it, without. */
   gold?: typeof Yield;
+  /** Whether one in the city itself can trade with it, as in Civilization IV, as well as one beside it: no without. */
+  within?: boolean;
 }
 /**
  * Whether `player` and `other` are at peace, allies included, as the diplomacy packages have it
@@ -43,7 +45,8 @@ export declare const tradeMissionAmount: (
 ) => number;
 /**
  * The city on `to` that `unit` can send a trade mission to: one beside it, of another player who isn't a barbarian
- *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring. `null` for any other.
+ *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring, or with `within` the one it's in. `null`
+ *  for any other.
  */
 export declare const tradeCityFor: (
   unit: Unit,
@@ -52,7 +55,8 @@ export declare const tradeCityFor: (
     TradeMissionGame,
     'cities' | 'extension' | 'interactions' | 'rules'
   >,
-  from?: Tile
+  from?: Tile,
+  { within }?: Pick<TradeMissionOptions, 'within'>
 ) => City | null;
 /** `player`'s treasury of `gold`, or of a kind of it, or `null`. */
 export declare const treasuryOf: (
@@ -70,7 +74,7 @@ export declare const tradeMissionFrom: (
   unit: Unit,
   city: City,
   game: TradeMissionGame,
-  { gold }?: TradeMissionOptions
+  { gold, within }?: TradeMissionOptions
 ) => number;
 /** Options for `tradeMissionRules`. */
 export interface TradeMissionRuleOptions extends TradeMissionOptions {
@@ -81,7 +85,8 @@ export interface TradeMissionRuleOptions extends TradeMissionOptions {
 }
 /**
  * The order to go on a trade mission: offered to a great person of `kinds` with moves left, towards a city beside it
- *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city.
+ *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city. With
+ *  `within`, one that did is offered it there.
  */
 export declare const tradeMissionRules: (
   game: TradeMissionGame,
