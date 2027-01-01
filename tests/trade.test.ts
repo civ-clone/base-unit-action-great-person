@@ -85,13 +85,21 @@ describe('TradeMission', (): void => {
       merchant = unit(GreatMerchant, abroad.tile()),
       before = gold();
 
-    peace();
+    const declared = peace();
+
     expect(tradeOf(merchant) === undefined).to.equal(true);
     game.rules.register(
       ...tradeMissionRules(game, { prefix: 'within', within: true })
     );
-    tradeOf(merchant)!.perform();
+    tradeOf(merchant)!.forUnit(merchant).perform();
     expect([merchant.destroyed(), gold() - before]).to.eql([true, 21]);
+
+    const next = unit(GreatMerchant, abroad.tile()),
+      mission = tradeOf(next)!;
+
+    game.interactions.unregister(declared);
+    mission.perform();
+    expect([next.destroyed(), gold() - before]).to.eql([false, 21]);
   });
 
   it('should not be offered from further away, nor with no moves left, nor towards its own city', async (): Promise<void> => {

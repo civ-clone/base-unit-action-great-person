@@ -4,9 +4,9 @@ import { TradeMissionGame, TradeMissionOptions } from './trade';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 /**
- * A great person beside `city()`, a rival's city at peace with its player, brings its player gold: what its
- *  `GreatPersonTradeMission` rules say, and it is used up (`tradeMissionFrom`). It sets up no trade route, and gives
- *  no research.
+ * A great person beside `city()`, or in it where the rules have it (`within`), a rival's city at peace with its player,
+ *  brings its player gold: what its `GreatPersonTradeMission` rules say, and it is used up (`tradeMissionFrom`). It
+ *  sets up no trade route, and gives no research.
  */
 export declare class TradeMission extends Action {
   static readonly transient: string[];
