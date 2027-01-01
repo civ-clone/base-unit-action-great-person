@@ -32,6 +32,27 @@ export interface GoldenAgeOrderOptions {
   excluded?: (typeof GreatPerson)[];
   /** What each kind counts for towards the requirement: an Artist 2 without, any other 1. */
   worth?: [typeof GreatPerson, number][];
+  /**
+   * Who starts one with `unit`, for a game that doesn't go by who is beside it: `unit` and whoever else it uses, or
+   *  `null` for not enough. `chooseFor`, of those on its tile, without.
+   */
+  choose?: GreatPeopleChoice;
+}
+
+/**
+ * Who a golden age started by `unit` uses, where its player needs `requirement`: `unit` and the others, or `null` where
+ *  there aren't enough. `uses` is who can take part.
+ */
+export type GreatPeopleChoice = (
+  unit: Unit,
+  requirement: number,
+  uses: (unit: Unit) => boolean
+) => Unit[] | null;
+
+/** What a golden age's order goes by: who can take part, and who it uses. */
+export interface GoldenAgeParties {
+  choose: GreatPeopleChoice;
+  uses: (unit: Unit) => boolean;
 }
 
 /** How `unit` counts towards a golden age with `worth`: the first kind it is, else 1. */
@@ -125,28 +146,29 @@ export const chooseFor = (
   return best === null ? null : [unit, ...best];
 };
 
+/** `chooseFor` of `unit` and the others beside it, as a choice. */
+export const chooseBeside =
+  (
+    game: Pick<Game, 'units'>,
+    worth: (unit: Unit) => number
+  ): GreatPeopleChoice =>
+  (unit, requirement, uses) =>
+    chooseFor(unit, othersBeside(unit, game, uses), requirement, worth);
+
 /**
  * Starts a golden age from great people with `unit` (`GREAT_PEOPLE`, counted as theirs), using up those
- *  `chooseFor` picks, if they are enough for its player's requirement. Returns whether it did.
+ *  `choose` picks, if they are enough for its player's requirement. Returns whether it did.
  */
 export const goldenAgeFrom = (
   unit: Unit,
   game: GoldenAgeOrderGame,
-  {
-    worth,
-    uses,
-  }: { worth: (unit: Unit) => number; uses: (unit: Unit) => boolean }
+  { choose, uses }: GoldenAgeParties
 ): boolean => {
   if (unit.destroyed() || !uses(unit)) {
     return false;
   }
 
-  const chosen = chooseFor(
-    unit,
-    othersBeside(unit, game, uses),
-    requirementOf(unit.player(), game),
-    worth
-  );
+  const chosen = choose(unit, requirementOf(unit.player(), game), uses);
 
   if (chosen === null || !startGoldenAge(unit.player(), GREAT_PEOPLE, game)) {
     return false;
@@ -160,7 +182,7 @@ export const goldenAgeFrom = (
 /**
  * The order to start a golden age: offered to a great person that takes part (any but the General), on its own tile,
  *  with moves left, when its player's great people there are enough for their requirement (an Artist counting as
- *  two), and a golden age has a length.
+ *  two), or those `choose` finds, and a golden age has a length.
  */
 export const goldenAgeRules = (
   game: GoldenAgeOrderGame,
@@ -168,12 +190,10 @@ export const goldenAgeRules = (
     prefix = 'base-unit-action-great-person',
     excluded = [GreatGeneral],
     worth = [[GreatArtist, 2]],
+    choose = chooseBeside(game, (unit: Unit): number => worthOf(unit, worth)),
   }: GoldenAgeOrderOptions = {}
 ): UnitActionRule[] => {
-  const options = {
-    uses: takesPart(excluded),
-    worth: (unit: Unit): number => worthOf(unit, worth),
-  };
+  const options: GoldenAgeParties = { choose, uses: takesPart(excluded) };
 
   return [
     new UnitActionRule(
@@ -187,12 +207,8 @@ export const goldenAgeRules = (
       ),
       new Criterion(
         (unit: Unit): boolean =>
-          chooseFor(
-            unit,
-            othersBeside(unit, game, options.uses),
-            requirementOf(unit.player(), game),
-            options.worth
-          ) !== null
+          choose(unit, requirementOf(unit.player(), game), options.uses) !==
+          null
       ),
       new Effect(
         (unit: Unit, to: Tile, from: Tile): StartGoldenAge =>

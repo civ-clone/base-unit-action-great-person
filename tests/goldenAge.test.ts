@@ -27,12 +27,12 @@ import Unit from '@civ-clone/core-unit/Unit';
 import UnitDestroyed from '@civ-clone/core-unit/Rules/Destroyed';
 import World from '@civ-clone/core-world/World';
 import { expect } from 'chai';
-import { goldenAgeRules } from '../goldenAge';
+import { GoldenAgeOrderOptions, goldenAgeRules } from '../goldenAge';
 import { goldenAgesStarted } from '@civ-clone/base-golden-age/GoldenAgesStarted';
 
 class Testers extends Civilization {}
 
-const setUp = () => {
+const setUp = (options: GoldenAgeOrderOptions = {}) => {
   const game = new Game(),
     world = new World(new Generator(2, 1)),
     tile = new Tile(0, 0, new Terrain(), world),
@@ -72,7 +72,7 @@ const setUp = () => {
     new UnitDestroyed(new Effect((unit: Unit): void => unit.setDestroyed())),
     ...goldenAgeLength(8, { prefix: 'test' }),
     ...greatPeopleRequirement(game, { prefix: 'test' }),
-    ...goldenAgeRules(game, { prefix: 'test' })
+    ...goldenAgeRules(game, { prefix: 'test', ...options })
   );
 
   return { game, other, player, rival, started, startOf, tile, unit };
@@ -126,6 +126,35 @@ describe('StartGoldenAge', (): void => {
     startOf(scientist)!.perform();
     expect(scientist.destroyed()).to.true;
     expect(merchant.destroyed()).to.true;
+  });
+
+  it('should use whoever the game chooses, and be offered only when that is enough', (): void => {
+    const { other, started, startOf, unit } = setUp({
+        // Two of a kind, wherever they are.
+        choose: (one, requirement, uses) => {
+          const same = units.filter(
+            (each) => uses(each) && each.constructor === one.constructor
+          );
+
+          return same.length < requirement ? null : same.slice(0, requirement);
+        },
+      }),
+      units: Unit[] = [];
+
+    started(1);
+    units.push(unit(GreatScientist), unit(GreatMerchant));
+
+    const [scientist, merchant] = units;
+
+    expect(startOf(scientist)).to.undefined;
+
+    const far = unit(GreatScientist, other);
+
+    units.push(far);
+    startOf(scientist)!.perform();
+
+    expect([scientist, far].every((each) => each.destroyed())).to.true;
+    expect(merchant.destroyed()).to.false;
   });
 
   it('should count an Artist as two, alone', (): void => {

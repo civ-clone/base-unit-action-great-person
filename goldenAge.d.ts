@@ -15,6 +15,25 @@ export interface GoldenAgeOrderOptions {
   excluded?: (typeof GreatPerson)[];
   /** What each kind counts for towards the requirement: an Artist 2 without, any other 1. */
   worth?: [typeof GreatPerson, number][];
+  /**
+   * Who starts one with `unit`, for a game that doesn't go by who is beside it: `unit` and whoever else it uses, or
+   *  `null` for not enough. `chooseFor`, of those on its tile, without.
+   */
+  choose?: GreatPeopleChoice;
+}
+/**
+ * Who a golden age started by `unit` uses, where its player needs `requirement`: `unit` and the others, or `null` where
+ *  there aren't enough. `uses` is who can take part.
+ */
+export type GreatPeopleChoice = (
+  unit: Unit,
+  requirement: number,
+  uses: (unit: Unit) => boolean
+) => Unit[] | null;
+/** What a golden age's order goes by: who can take part, and who it uses. */
+export interface GoldenAgeParties {
+  choose: GreatPeopleChoice;
+  uses: (unit: Unit) => boolean;
 }
 /** How `unit` counts towards a golden age with `worth`: the first kind it is, else 1. */
 export declare const worthOf: (
@@ -42,27 +61,26 @@ export declare const chooseFor: (
   requirement: number,
   worth: (unit: Unit) => number
 ) => Unit[] | null;
+/** `chooseFor` of `unit` and the others beside it, as a choice. */
+export declare const chooseBeside: (
+  game: Pick<Game, 'units'>,
+  worth: (unit: Unit) => number
+) => GreatPeopleChoice;
 /**
  * Starts a golden age from great people with `unit` (`GREAT_PEOPLE`, counted as theirs), using up those
- *  `chooseFor` picks, if they are enough for its player's requirement. Returns whether it did.
+ *  `choose` picks, if they are enough for its player's requirement. Returns whether it did.
  */
 export declare const goldenAgeFrom: (
   unit: Unit,
   game: GoldenAgeOrderGame,
-  {
-    worth,
-    uses,
-  }: {
-    worth: (unit: Unit) => number;
-    uses: (unit: Unit) => boolean;
-  }
+  { choose, uses }: GoldenAgeParties
 ) => boolean;
 /**
  * The order to start a golden age: offered to a great person that takes part (any but the General), on its own tile,
  *  with moves left, when its player's great people there are enough for their requirement (an Artist counting as
- *  two), and a golden age has a length.
+ *  two), or those `choose` finds, and a golden age has a length.
  */
 export declare const goldenAgeRules: (
   game: GoldenAgeOrderGame,
-  { prefix, excluded, worth }?: GoldenAgeOrderOptions
+  { prefix, excluded, worth, choose }?: GoldenAgeOrderOptions
 ) => UnitActionRule[];
