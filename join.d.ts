@@ -10,7 +10,7 @@ import UnitCreated from '@civ-clone/core-unit/Rules/Created';
 import Yield from '@civ-clone/core-yield/Yield';
 /** What joining a city reads of a game. */
 export type JoinGame = Pick<Game, 'cities' | 'extension' | 'rules'>;
-/** The kinds that can join a city: all five, the General for the veterans it gives its city's new units. */
+/** The kinds that can join a city unless a game says otherwise, which one with a Prophet or a Spy does: all five, the General for the veterans it gives its city's new units. */
 export declare const joiningKinds: (typeof GreatPerson)[];
 /** The city `unit` would join: the one it stands in, if it is its player's. */
 export declare const joinCityOf: (

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.goldenAgeRules = exports.goldenAgeFrom = exports.chooseFor = exports.othersBeside = exports.takesPart = exports.worthOf = void 0;
+exports.goldenAgeRules = exports.goldenAgeFrom = exports.chooseBeside = exports.chooseFor = exports.othersBeside = exports.takesPart = exports.worthOf = void 0;
 const Action_1 = require("@civ-clone/core-unit/Rules/Action");
 const Kinds_1 = require("@civ-clone/core-great-person/Kinds");
 const goldenAge_1 = require("@civ-clone/base-golden-age/goldenAge");
@@ -62,15 +62,18 @@ const chooseFor = (unit, others, requirement, worth) => {
     return best === null ? null : [unit, ...best];
 };
 exports.chooseFor = chooseFor;
+/** `chooseFor` of `unit` and the others beside it, as a choice. */
+const chooseBeside = (game, worth) => (unit, requirement, uses) => (0, exports.chooseFor)(unit, (0, exports.othersBeside)(unit, game, uses), requirement, worth);
+exports.chooseBeside = chooseBeside;
 /**
  * Starts a golden age from great people with `unit` (`GREAT_PEOPLE`, counted as theirs), using up those
- *  `chooseFor` picks, if they are enough for its player's requirement. Returns whether it did.
+ *  `choose` picks, if they are enough for its player's requirement. Returns whether it did.
  */
-const goldenAgeFrom = (unit, game, { worth, uses, }) => {
+const goldenAgeFrom = (unit, game, { choose, uses }) => {
     if (unit.destroyed() || !uses(unit)) {
         return false;
     }
-    const chosen = (0, exports.chooseFor)(unit, (0, exports.othersBeside)(unit, game, uses), (0, goldenAge_1.requirementOf)(unit.player(), game), worth);
+    const chosen = choose(unit, (0, goldenAge_1.requirementOf)(unit.player(), game), uses);
     if (chosen === null || !(0, goldenAge_1.startGoldenAge)(unit.player(), causes_1.GREAT_PEOPLE, game)) {
         return false;
     }
@@ -81,15 +84,13 @@ exports.goldenAgeFrom = goldenAgeFrom;
 /**
  * The order to start a golden age: offered to a great person that takes part (any but the General), on its own tile,
  *  with moves left, when its player's great people there are enough for their requirement (an Artist counting as
- *  two), and a golden age has a length.
+ *  two), or those `choose` finds, and a golden age has a length.
  */
-const goldenAgeRules = (game, { prefix = 'base-unit-action-great-person', excluded = [Kinds_1.GreatGeneral], worth = [[Kinds_1.GreatArtist, 2]], } = {}) => {
-    const options = {
-        uses: (0, exports.takesPart)(excluded),
-        worth: (unit) => (0, exports.worthOf)(unit, worth),
-    };
+const goldenAgeRules = (game, { prefix = 'base-unit-action-great-person', excluded = [Kinds_1.GreatGeneral], worth = [[Kinds_1.GreatArtist, 2]], choose = (0, exports.chooseBeside)(game, (unit) => (0, exports.worthOf)(unit, worth)), } = {}) => {
+    const options = { choose, uses: (0, exports.takesPart)(excluded) };
     return [
-        new Action_1.Action(`${prefix}:unit/action/start-golden-age`, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => options.uses(unit)), new Criterion_1.default((unit) => (0, goldenAge_1.lengthOf)(unit.player(), causes_1.GREAT_PEOPLE, game) !== null), new Criterion_1.default((unit) => (0, exports.chooseFor)(unit, (0, exports.othersBeside)(unit, game, options.uses), (0, goldenAge_1.requirementOf)(unit.player(), game), options.worth) !== null), new Effect_1.default((unit, to, from) => new StartGoldenAge_1.default(from, to, unit, game, options))),
+        new Action_1.Action(`${prefix}:unit/action/start-golden-age`, Action_1.hasMovesLeft, Action_1.isCurrentTile, new Criterion_1.default((unit) => options.uses(unit)), new Criterion_1.default((unit) => (0, goldenAge_1.lengthOf)(unit.player(), causes_1.GREAT_PEOPLE, game) !== null), new Criterion_1.default((unit) => choose(unit, (0, goldenAge_1.requirementOf)(unit.player(), game), options.uses) !==
+            null), new Effect_1.default((unit, to, from) => new StartGoldenAge_1.default(from, to, unit, game, options))),
     ];
 };
 exports.goldenAgeRules = goldenAgeRules;

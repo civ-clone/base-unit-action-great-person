@@ -30,7 +30,8 @@ Great people's orders for [civ-clone](https://civ.one), on
   ([base-golden-age](https://github.com/civ-clone/base-golden-age)), counted as one from great people.
   `goldenAgeRules(game)` offers it to any great person but the General, on its own tile with moves left, when its
   player's great people there are enough for their `GoldenAgeRequirement` (an Artist counting as two). The order uses
-  the great person given it and as many of the others as it takes, Artists last, never more than needed.
+  the great person given it and as many of the others as it takes, Artists last, never more than needed. A game that
+  goes by something else gives its own `choose`: Civilization IV's are from anywhere, each of a different kind.
 - **`JoinAsGreatPerson`:** a great person in one of its player's cities joins it for good, counted in the city's saved
   record (core-great-person's `addJoined`), and is used up. `joinRules(game)` offers it to every kind (`joiningKinds`)
   on its own tile with moves left. Its class name is its own, as base-unit-action-join-city's `JoinCity` is the
