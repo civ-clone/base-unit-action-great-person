@@ -1,6 +1,8 @@
+import Or from '@civ-clone/core-rule/Criteria/Or';
 import {
   Action as UnitActionRule,
   hasMovesLeft,
+  isCurrentTile,
   isNeighbouringTile,
 } from '@civ-clone/core-unit/Rules/Action';
 import {
@@ -35,6 +37,8 @@ export type TradeMissionGame = Pick<
 export interface TradeMissionOptions {
   /** The treasury its gold goes to, by its yield: base-city-yield-gold's `Gold`, or a kind of it, without. */
   gold?: typeof Yield;
+  /** Whether one in the city itself can trade with it, as in Civilization IV, as well as one beside it: no without. */
+  within?: boolean;
 }
 
 /**
@@ -84,7 +88,8 @@ export const tradeMissionAmount = (
 
 /**
  * The city on `to` that `unit` can send a trade mission to: one beside it, of another player who isn't a barbarian
- *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring. `null` for any other.
+ *  and is at peace with `unit`'s (`atPeace`), from land, with gold to bring, or with `within` the one it's in. `null`
+ *  for any other.
  */
 export const tradeCityFor = (
   unit: Unit,
@@ -93,14 +98,14 @@ export const tradeCityFor = (
     TradeMissionGame,
     'cities' | 'extension' | 'interactions' | 'rules'
   >,
-  from: Tile = unit.tile()
+  from: Tile = unit.tile(),
+  { within = false }: Pick<TradeMissionOptions, 'within'> = {}
 ): City | null => {
   const city = game.cities.getByTile(to);
 
   return city !== null &&
     !city.destroyed() &&
-    to.isNeighbourOf(from) &&
-    from.isLand() &&
+    ((within && to === from) || (to.isNeighbourOf(from) && from.isLand())) &&
     city.player() !== unit.player() &&
     !isBarbarian(city.player()) &&
     atPeace(unit.player(), city.player(), game) &&
@@ -133,14 +138,14 @@ export const tradeMissionFrom = (
   unit: Unit,
   city: City,
   game: TradeMissionGame,
-  { gold = Gold }: TradeMissionOptions = {}
+  { gold = Gold, within }: TradeMissionOptions = {}
 ): number => {
   const treasury = treasuryOf(unit.player(), game, gold);
 
   if (
     unit.destroyed() ||
     treasury === null ||
-    tradeCityFor(unit, city.tile(), game) !== city
+    tradeCityFor(unit, city.tile(), game, unit.tile(), { within }) !== city
   ) {
     return 0;
   }
@@ -171,7 +176,8 @@ export interface TradeMissionRuleOptions extends TradeMissionOptions {
 
 /**
  * The order to go on a trade mission: offered to a great person of `kinds` with moves left, towards a city beside it
- *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city.
+ *  that it can trade with (`tradeCityFor`), as a Caravan is offered a trade route, so it never enters the city. With
+ *  `within`, one that did is offered it there.
  */
 export const tradeMissionRules = (
   game: TradeMissionGame,
@@ -183,14 +189,16 @@ export const tradeMissionRules = (
 ): UnitActionRule[] => [
   new UnitActionRule(
     `${prefix}:unit/action/trade-mission`,
-    isNeighbouringTile,
+    options.within
+      ? new Or(isNeighbouringTile, isCurrentTile)
+      : isNeighbouringTile,
     hasMovesLeft,
     new Criterion((unit: Unit): boolean =>
       kinds.some((Kind): boolean => unit instanceof Kind)
     ),
     new Criterion(
       (unit: Unit, to: Tile, from: Tile): boolean =>
-        tradeCityFor(unit, to, game, from) !== null
+        tradeCityFor(unit, to, game, from, options) !== null
     ),
     new Effect(
       (unit: Unit, to: Tile, from: Tile): TradeMission =>

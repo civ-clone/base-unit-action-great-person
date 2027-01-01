@@ -4,9 +4,9 @@ exports.TradeMission = void 0;
 const Action_1 = require("@civ-clone/core-unit/Action");
 const trade_1 = require("./trade");
 /**
- * A great person beside `city()`, a rival's city at peace with its player, brings its player gold: what its
- *  `GreatPersonTradeMission` rules say, and it is used up (`tradeMissionFrom`). It sets up no trade route, and gives
- *  no research.
+ * A great person beside `city()`, or in it where the rules have it (`within`), a rival's city at peace with its player,
+ *  brings its player gold: what its `GreatPersonTradeMission` rules say, and it is used up (`tradeMissionFrom`). It
+ *  sets up no trade route, and gives no research.
  */
 class TradeMission extends Action_1.default {
     constructor(from, to, unit, city, game, options = {}) {

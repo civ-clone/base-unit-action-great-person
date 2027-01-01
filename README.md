@@ -18,8 +18,9 @@ Great people's orders for [civ-clone](https://civ.one), on
   what is left (`hurryWhatIsLeft(game)`); `hurryBySize(game, { base, perSize })` gives `base + perSize × size`.
 - **`TradeMission`:** a Great Merchant beside a rival's city at peace with its player (base-diplomacy's
   `hasTreatyLevel(…, TreatyLevel.Peace)`: not at war, and not a ceasefire alone), not a barbarian's, brings its player
-  gold, and is used up. It sets up no trade route and gives no research, and never enters the city:
+  gold, and is used up. It sets up no trade route and gives no research, and never needs to enter the city:
   `tradeMissionRules(game)` offers it towards the city's tile from a land tile beside it, as a Caravan's trade route.
+  With `within: true`, as in Civilization IV, one that's in the city is offered it there too.
   It is asked again as it is done, so a city taken on the way, or a peace broken, means nothing is done.
 - **`GreatPersonTradeMission`** (`[Unit, City] → number`): how much gold. Without a rule, what the rival's city made of
   the yield its history records ([core-great-person](https://github.com/civ-clone/core-great-person)'s `history`, its
